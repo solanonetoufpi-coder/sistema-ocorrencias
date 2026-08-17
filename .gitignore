@@ -1,0 +1,8 @@
+.env
+.envv
+__pycache__/
+*.pyc
+ocorrencias.db
+.venv/
+*.zip
+velho/
