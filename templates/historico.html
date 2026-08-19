@@ -6,99 +6,411 @@ Histórico de ocorrências
 
 {% block conteudo %}
 
-<form class="filtro">
+<div class="container mt-4">
 
-    <input
-        name="pesquisa"
-        value="{{pesquisa}}"
-        placeholder="Pesquisar aluno"
-    >
+    <h2 class="mb-4">
+        Consultar histórico
+    </h2>
 
-    <button>
-        Pesquisar
-    </button>
+    <!-- ================================================== -->
+    <!-- FILTROS -->
+    <!-- ================================================== -->
 
-</form>
+    <form method="GET"
+          action="{{ url_for('historico') }}"
+          class="mb-4">
+
+        <div class="row g-3">
+
+            <!-- ALUNO -->
+            <div class="col-md-3">
+
+                <label for="pesquisa" class="form-label">
+                    Aluno
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="pesquisa"
+                    name="pesquisa"
+                    value="{{ pesquisa }}"
+                    placeholder="Digite o nome do aluno"
+                >
+
+            </div>
 
 
-<div class="table">
+            <!-- TURMA -->
+            <div class="col-md-3">
 
-    <table>
+                <label for="turma_filtro" class="form-label">
+                    Turma
+                </label>
 
-        <tr>
-            <th>ID</th>
-            <th>Aluno</th>
-            <th>Turma</th>
-            <th>Tipo</th>
-            <th>Data</th>
-            <th>Horário</th>
-            <th>Responsável</th>
-        </tr>
+                <select
+                    class="form-select"
+                    id="turma_filtro"
+                    name="turma_filtro"
+                >
+
+                    <option value="">
+                        Todas as turmas
+                    </option>
+
+                    {% for turma in turmas %}
+
+                        <option
+                            value="{{ turma.nome }}"
+                            {% if turma_filtro == turma.nome %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ turma.nome }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
 
 
-        {% for o in ocorrencias %}
+            <!-- DATA INICIAL -->
+            <div class="col-md-2">
 
-        <tr>
+                <label for="data_inicial" class="form-label">
+                    Data inicial
+                </label>
 
-            <td>
-                {{o.id}}
-            </td>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="data_inicial"
+                    name="data_inicial"
+                    value="{{ data_inicial }}"
+                >
 
-            <td>
-                {{o.aluno}}
-            </td>
+            </div>
 
-            <td>
-                {{o.turma}}
-            </td>
 
-            <td>
-                {{o.tipo}}
-            </td>
+            <!-- DATA FINAL -->
+            <div class="col-md-2">
 
-            <td>
-                {{o.data}}
-            </td>
+                <label for="data_final" class="form-label">
+                    Data final
+                </label>
 
-            <td>
-                {{o.horario}}
-            </td>
+                <input
+                    type="date"
+                    class="form-control"
+                    id="data_final"
+                    name="data_final"
+                    value="{{ data_final }}"
+                >
 
-            <td>
-                {% if o.responsavel %}
-                    {{o.responsavel}}
+            </div>
+
+
+            <!-- BOTÕES -->
+            <div class="col-md-2 d-flex align-items-end gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    🔎 Pesquisar
+                </button>
+
+                <a
+                    href="{{ url_for('historico') }}"
+                    class="btn btn-secondary"
+                >
+                    Limpar
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <!-- ================================================== -->
+    <!-- RESUMO -->
+    <!-- ================================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h5 class="mb-0">
+            Ocorrências encontradas:
+            <strong>{{ total }}</strong>
+        </h5>
+
+        {% if total_paginas > 1 %}
+
+            <span>
+                Página
+                <strong>{{ pagina }}</strong>
+                de
+                <strong>{{ total_paginas }}</strong>
+            </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- TABELA -->
+    <!-- ================================================== -->
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-striped table-hover align-middle">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Aluno</th>
+                    <th>Turma</th>
+                    <th>Tipo</th>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Responsável</th>
+                    <th class="text-center">Ação</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for o in ocorrencias %}
+
+                    <tr>
+
+                        <td>
+                            {{ o.id }}
+                        </td>
+
+                        <td>
+                            {{ o.aluno }}
+                        </td>
+
+                        <td>
+                            {{ o.turma }}
+                        </td>
+
+                        <td>
+                            {{ o.tipo }}
+                        </td>
+
+                        <td>
+                            {{ o.data }}
+                        </td>
+
+                        <td>
+                            {{ o.horario }}
+                        </td>
+
+                        <td>
+
+                            {% if o.responsavel %}
+
+                                {{ o.responsavel }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- ================================= -->
+                        <!-- EXCLUIR REGISTRO -->
+                        <!-- ================================= -->
+
+                        <td class="text-center">
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('excluir_ocorrencia', id=o.id) }}"
+                                onsubmit="return confirmarExclusao();"
+                                style="display:inline;"
+                            >
+
+                                <!-- Mantém os filtros -->
+
+                                <input
+                                    type="hidden"
+                                    name="pesquisa"
+                                    value="{{ pesquisa }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="turma_filtro"
+                                    value="{{ turma_filtro }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="data_inicial"
+                                    value="{{ data_inicial }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="data_final"
+                                    value="{{ data_final }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="pagina"
+                                    value="{{ pagina }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    title="Excluir esta ocorrência"
+                                >
+                                    🗑️ Excluir
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
                 {% else %}
-                    —
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="text-center py-4"
+                        >
+
+                            Nenhuma ocorrência encontrada.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- ================================================== -->
+    <!-- PAGINAÇÃO -->
+    <!-- ================================================== -->
+
+    {% if total_paginas > 1 %}
+
+        <nav
+            aria-label="Navegação do histórico"
+            class="mt-4"
+        >
+
+            <div class="d-flex justify-content-center align-items-center gap-3">
+
+                {% if pagina > 1 %}
+
+                    <a
+                        href="{{ url_for(
+                            'historico',
+                            pesquisa=pesquisa,
+                            turma_filtro=turma_filtro,
+                            data_inicial=data_inicial,
+                            data_final=data_final,
+                            pagina=pagina-1
+                        ) }}"
+                        class="btn btn-outline-primary"
+                    >
+                        ← Anterior
+                    </a>
+
                 {% endif %}
-            </td>
 
-        </tr>
 
-        {% else %}
+                <span>
+                    Página
+                    <strong>{{ pagina }}</strong>
+                    de
+                    <strong>{{ total_paginas }}</strong>
+                </span>
 
-        <tr>
 
-            <td colspan="7">
-                Nenhuma ocorrência encontrada.
-            </td>
+                {% if pagina < total_paginas %}
 
-        </tr>
+                    <a
+                        href="{{ url_for(
+                            'historico',
+                            pesquisa=pesquisa,
+                            turma_filtro=turma_filtro,
+                            data_inicial=data_inicial,
+                            data_final=data_final,
+                            pagina=pagina+1
+                        ) }}"
+                        class="btn btn-outline-primary"
+                    >
+                        Próxima →
+                    </a>
 
-        {% endfor %}
+                {% endif %}
 
-    </table>
+            </div>
+
+        </nav>
+
+    {% endif %}
+
+
+    <!-- ================================================== -->
+    <!-- VOLTAR -->
+    <!-- ================================================== -->
+
+    <div class="mt-4">
+
+        <a
+            href="{{ url_for('index') }}"
+            class="btn btn-secondary"
+        >
+            ← Voltar
+        </a>
+
+    </div>
 
 </div>
 
 
-<br>
+<!-- ====================================================== -->
+<!-- CONFIRMAÇÃO DE EXCLUSÃO -->
+<!-- ====================================================== -->
 
+<script>
 
-<a
-    class="btn sec"
-    href="{{url_for('index')}}"
->
-    Voltar
-</a>
+function confirmarExclusao() {
+
+    return confirm(
+        "Tem certeza que deseja excluir este registro de ocorrência?\n\n" +
+        "Esta ação não poderá ser desfeita."
+    );
+
+}
+
+</script>
 
 {% endblock %}
