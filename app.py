@@ -1,4 +1,3 @@
-
 # -*- coding: utf-8 -*-
 
 from flask import Flask, render_template, request, redirect, url_for, flash
@@ -27,6 +26,7 @@ supabase = create_client(
 )
 
 app = Flask(__name__)
+
 app.secret_key = os.environ.get(
     "FLASK_SECRET_KEY",
     "troque-esta-chave-em-producao"
@@ -54,6 +54,7 @@ TIPOS = [
 # ============================================================
 
 def buscar_turmas():
+
     resultado = (
         supabase
         .table("turmas")
@@ -70,6 +71,7 @@ def buscar_turmas():
 # ============================================================
 
 def alunos_da_turma(turma):
+
     resultado_turma = (
         supabase
         .table("turmas")
@@ -112,13 +114,16 @@ def alunos_da_turma(turma):
     contagem = {}
 
     for ocorrencia in ocorrencias:
+
         nome = ocorrencia.get("aluno")
 
         if nome:
             contagem[nome] = contagem.get(nome, 0) + 1
 
     # Mantém o mesmo campo "quantidade" usado pelos templates
+
     for aluno in alunos:
+
         aluno["quantidade"] = contagem.get(
             aluno["nome"],
             0
@@ -132,6 +137,7 @@ def alunos_da_turma(turma):
 # ============================================================
 
 def ocorrencias_do_aluno(aluno, turma):
+
     resultado = (
         supabase
         .table("ocorrencias")
@@ -151,7 +157,9 @@ def ocorrencias_do_aluno(aluno, turma):
 
 @app.route('/')
 def index():
+
     try:
+
         lista_turmas = buscar_turmas()
 
         return render_template(
@@ -160,7 +168,12 @@ def index():
         )
 
     except Exception as e:
-        print("ERRO AO BUSCAR TURMAS:", e)
+
+        print(
+            "ERRO AO BUSCAR TURMAS:",
+            e
+        )
+
         flash(
             "Não foi possível carregar as turmas.",
             "danger"
@@ -178,6 +191,7 @@ def index():
 
 @app.route('/alunos')
 def alunos():
+
     turma = request.args.get(
         'turma',
         ''
@@ -186,11 +200,17 @@ def alunos():
     lista_alunos = []
 
     if turma:
+
         try:
+
             lista_alunos = alunos_da_turma(turma)
 
         except Exception as e:
-            print("ERRO AO BUSCAR ALUNOS:", e)
+
+            print(
+                "ERRO AO BUSCAR ALUNOS:",
+                e
+            )
 
             flash(
                 "Não foi possível carregar os alunos.",
@@ -243,11 +263,24 @@ def ocorrencia():
             ''
         ).strip()
 
+        # NOVO:
+        # Responsável pelo registro
+
+        responsavel = request.form.get(
+            'responsavel',
+            ''
+        ).strip()
+
+        # ----------------------------------------------------
+        # Verifica campos obrigatórios
+        # ----------------------------------------------------
+
         if not all([
             aluno,
             turma,
             tipo,
-            descricao
+            descricao,
+            responsavel
         ]):
 
             flash(
@@ -265,13 +298,20 @@ def ocorrencia():
 
         agora = datetime.now()
 
+        # ----------------------------------------------------
+        # Dados enviados para o Supabase
+        # ----------------------------------------------------
+
         dados = {
             "aluno": aluno,
             "turma": turma,
             "tipo": tipo,
             "descricao": descricao,
             "data": agora.strftime('%d/%m/%Y'),
-            "horario": agora.strftime('%H:%M')
+            "horario": agora.strftime('%H:%M'),
+
+            # NOVO:
+            "responsavel": responsavel
         }
 
         try:
@@ -316,13 +356,16 @@ def ocorrencia():
     anteriores = []
 
     if aluno:
+
         try:
+
             anteriores = ocorrencias_do_aluno(
                 aluno,
                 turma
             )
 
         except Exception as e:
+
             print(
                 "ERRO AO BUSCAR OCORRÊNCIAS:",
                 e
@@ -361,8 +404,14 @@ def historico():
 
             resultado = (
                 consulta
-                .ilike("aluno", f"%{pesquisa}%")
-                .order("id", desc=True)
+                .ilike(
+                    "aluno",
+                    f"%{pesquisa}%"
+                )
+                .order(
+                    "id",
+                    desc=True
+                )
                 .execute()
             )
 
@@ -370,7 +419,10 @@ def historico():
 
             resultado = (
                 consulta
-                .order("id", desc=True)
+                .order(
+                    "id",
+                    desc=True
+                )
                 .execute()
             )
 

@@ -1,1 +1,104 @@
-{% extends 'base.html' %}{% block titulo %}Histórico de ocorrências{% endblock %}{% block conteudo %}<form class="filtro"><input name="pesquisa" value="{{pesquisa}}" placeholder="Pesquisar aluno"><button>Pesquisar</button></form><div class="table"><table><tr><th>ID</th><th>Aluno</th><th>Turma</th><th>Tipo</th><th>Data</th><th>Horário</th></tr>{% for o in ocorrencias %}<tr><td>{{o.id}}</td><td>{{o.aluno}}</td><td>{{o.turma}}</td><td>{{o.tipo}}</td><td>{{o.data}}</td><td>{{o.horario}}</td></tr>{% else %}<tr><td colspan="6">Nenhuma ocorrência encontrada.</td></tr>{% endfor %}</table></div><br><a class="btn sec" href="{{url_for('index')}}">Voltar</a>{% endblock %}
+{% extends 'base.html' %}
+
+{% block titulo %}
+Histórico de ocorrências
+{% endblock %}
+
+{% block conteudo %}
+
+<form class="filtro">
+
+    <input
+        name="pesquisa"
+        value="{{pesquisa}}"
+        placeholder="Pesquisar aluno"
+    >
+
+    <button>
+        Pesquisar
+    </button>
+
+</form>
+
+
+<div class="table">
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Aluno</th>
+            <th>Turma</th>
+            <th>Tipo</th>
+            <th>Data</th>
+            <th>Horário</th>
+            <th>Responsável</th>
+        </tr>
+
+
+        {% for o in ocorrencias %}
+
+        <tr>
+
+            <td>
+                {{o.id}}
+            </td>
+
+            <td>
+                {{o.aluno}}
+            </td>
+
+            <td>
+                {{o.turma}}
+            </td>
+
+            <td>
+                {{o.tipo}}
+            </td>
+
+            <td>
+                {{o.data}}
+            </td>
+
+            <td>
+                {{o.horario}}
+            </td>
+
+            <td>
+                {% if o.responsavel %}
+                    {{o.responsavel}}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+
+            <td colspan="7">
+                Nenhuma ocorrência encontrada.
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>
+
+
+<br>
+
+
+<a
+    class="btn sec"
+    href="{{url_for('index')}}"
+>
+    Voltar
+</a>
+
+{% endblock %}
