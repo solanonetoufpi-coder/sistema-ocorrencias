@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from supabase import create_client
 import os
 
+
 # ============================================================
 # CONFIGURAÇÃO
 # ============================================================
@@ -32,20 +33,21 @@ app.secret_key = os.environ.get(
     "troque-esta-chave-em-producao"
 )
 
+
 # ============================================================
 # TIPOS DE OCORRÊNCIA
 # ============================================================
 
 TIPOS = [
-    'Indisciplina',
-    'Atraso',
-    'Uso inadequado do celular',
-    'Ausencia',
-    'Conflito entre alunos',
-    'Descumprimento de atividade',
-    'Desrespeito',
-    'Dano ao patrimonio',
-    'Outros'
+    "Indisciplina",
+    "Atraso",
+    "Uso inadequado do celular",
+    "Ausencia",
+    "Conflito entre alunos",
+    "Descumprimento de atividade",
+    "Desrespeito",
+    "Dano ao patrimonio",
+    "Outros"
 ]
 
 
@@ -120,8 +122,6 @@ def alunos_da_turma(turma):
         if nome:
             contagem[nome] = contagem.get(nome, 0) + 1
 
-    # Mantém o mesmo campo "quantidade" usado pelos templates
-
     for aluno in alunos:
 
         aluno["quantidade"] = contagem.get(
@@ -155,7 +155,7 @@ def ocorrencias_do_aluno(aluno, turma):
 # PÁGINA INICIAL
 # ============================================================
 
-@app.route('/')
+@app.route("/")
 def index():
 
     try:
@@ -163,7 +163,7 @@ def index():
         lista_turmas = buscar_turmas()
 
         return render_template(
-            'index.html',
+            "index.html",
             turmas=lista_turmas
         )
 
@@ -180,7 +180,7 @@ def index():
         )
 
         return render_template(
-            'index.html',
+            "index.html",
             turmas=[]
         )
 
@@ -189,12 +189,12 @@ def index():
 # ALUNOS
 # ============================================================
 
-@app.route('/alunos')
+@app.route("/alunos")
 def alunos():
 
     turma = request.args.get(
-        'turma',
-        ''
+        "turma",
+        ""
     ).strip()
 
     lista_alunos = []
@@ -203,7 +203,9 @@ def alunos():
 
         try:
 
-            lista_alunos = alunos_da_turma(turma)
+            lista_alunos = alunos_da_turma(
+                turma
+            )
 
         except Exception as e:
 
@@ -218,7 +220,7 @@ def alunos():
             )
 
     return render_template(
-        'alunos.html',
+        "alunos.html",
         turma=turma,
         alunos=lista_alunos
     )
@@ -228,52 +230,45 @@ def alunos():
 # REGISTRAR OCORRÊNCIA
 # ============================================================
 
-@app.route('/ocorrencia', methods=['GET', 'POST'])
+@app.route("/ocorrencia", methods=["GET", "POST"])
 def ocorrencia():
 
     aluno = request.args.get(
-        'aluno',
-        ''
+        "aluno",
+        ""
     ).strip()
 
     turma = request.args.get(
-        'turma',
-        ''
+        "turma",
+        ""
     ).strip()
 
-    if request.method == 'POST':
+    if request.method == "POST":
 
         aluno = request.form.get(
-            'aluno',
-            ''
+            "aluno",
+            ""
         ).strip()
 
         turma = request.form.get(
-            'turma',
-            ''
+            "turma",
+            ""
         ).strip()
 
         tipo = request.form.get(
-            'tipo',
-            ''
+            "tipo",
+            ""
         ).strip()
 
         descricao = request.form.get(
-            'descricao',
-            ''
+            "descricao",
+            ""
         ).strip()
-
-        # NOVO:
-        # Responsável pelo registro
 
         responsavel = request.form.get(
-            'responsavel',
-            ''
+            "responsavel",
+            ""
         ).strip()
-
-        # ----------------------------------------------------
-        # Verifica campos obrigatórios
-        # ----------------------------------------------------
 
         if not all([
             aluno,
@@ -284,13 +279,13 @@ def ocorrencia():
         ]):
 
             flash(
-                'Preencha todos os campos obrigatórios.',
-                'warning'
+                "Preencha todos os campos obrigatórios.",
+                "warning"
             )
 
             return redirect(
                 url_for(
-                    'ocorrencia',
+                    "ocorrencia",
                     aluno=aluno,
                     turma=turma
                 )
@@ -298,37 +293,33 @@ def ocorrencia():
 
         agora = datetime.now()
 
-        # ----------------------------------------------------
-        # Dados enviados para o Supabase
-        # ----------------------------------------------------
-
         dados = {
             "aluno": aluno,
             "turma": turma,
             "tipo": tipo,
             "descricao": descricao,
-            "data": agora.strftime('%d/%m/%Y'),
-            "horario": agora.strftime('%H:%M'),
-
-            # NOVO:
+            "data": agora.strftime("%d/%m/%Y"),
+            "horario": agora.strftime("%H:%M"),
             "responsavel": responsavel
         }
 
         try:
 
-            supabase \
-                .table("ocorrencias") \
-                .insert(dados) \
+            (
+                supabase
+                .table("ocorrencias")
+                .insert(dados)
                 .execute()
+            )
 
             flash(
-                'Ocorrência registrada com sucesso!',
-                'success'
+                "Ocorrência registrada com sucesso!",
+                "success"
             )
 
             return redirect(
                 url_for(
-                    'alunos',
+                    "alunos",
                     turma=turma
                 )
             )
@@ -341,13 +332,13 @@ def ocorrencia():
             )
 
             flash(
-                'Erro ao registrar a ocorrência.',
-                'danger'
+                "Erro ao registrar a ocorrência.",
+                "danger"
             )
 
             return redirect(
                 url_for(
-                    'ocorrencia',
+                    "ocorrencia",
                     aluno=aluno,
                     turma=turma
                 )
@@ -372,7 +363,7 @@ def ocorrencia():
             )
 
     return render_template(
-        'ocorrencia.html',
+        "ocorrencia.html",
         aluno=aluno,
         turma=turma,
         anteriores=anteriores,
@@ -384,15 +375,58 @@ def ocorrencia():
 # HISTÓRICO
 # ============================================================
 
-@app.route('/historico')
+@app.route("/historico")
 def historico():
 
     pesquisa = request.args.get(
-        'pesquisa',
-        ''
+        "pesquisa",
+        ""
+    ).strip()
+
+    turma_filtro = request.args.get(
+        "turma",
+        ""
+    ).strip()
+
+    data_inicial = request.args.get(
+        "data_inicial",
+        ""
+    ).strip()
+
+    data_final = request.args.get(
+        "data_final",
+        ""
     ).strip()
 
     try:
+
+        pagina = int(
+            request.args.get(
+                "pagina",
+                1
+            )
+        )
+
+    except (ValueError, TypeError):
+
+        pagina = 1
+
+    if pagina < 1:
+        pagina = 1
+
+    POR_PAGINA = 50
+
+    try:
+
+        # ----------------------------------------------------
+        # BUSCAR TURMAS
+        # ----------------------------------------------------
+
+        lista_turmas = buscar_turmas()
+
+        # ----------------------------------------------------
+        # CONSULTAR OCORRÊNCIAS
+        # ----------------------------------------------------
 
         consulta = (
             supabase
@@ -400,33 +434,157 @@ def historico():
             .select("*")
         )
 
+        # ----------------------------------------------------
+        # FILTRO POR NOME DO ALUNO
+        # ----------------------------------------------------
+
         if pesquisa:
 
-            resultado = (
-                consulta
-                .ilike(
-                    "aluno",
-                    f"%{pesquisa}%"
-                )
-                .order(
-                    "id",
-                    desc=True
-                )
-                .execute()
+            consulta = consulta.ilike(
+                "aluno",
+                "%" + pesquisa + "%"
             )
 
-        else:
+        # ----------------------------------------------------
+        # FILTRO POR TURMA
+        # ----------------------------------------------------
 
-            resultado = (
-                consulta
-                .order(
-                    "id",
-                    desc=True
-                )
-                .execute()
+        if turma_filtro:
+
+            consulta = consulta.eq(
+                "turma",
+                turma_filtro
             )
 
-        ocorrencias = resultado.data or []
+        # ----------------------------------------------------
+        # BUSCAR RESULTADOS
+        # ----------------------------------------------------
+
+        resultado = (
+            consulta
+            .order(
+                "id",
+                desc=True
+            )
+            .execute()
+        )
+
+        todas_ocorrencias = (
+            resultado.data or []
+        )
+
+        # ----------------------------------------------------
+        # FILTRO POR DATA
+        # ----------------------------------------------------
+
+        inicio = None
+        fim = None
+
+        if data_inicial:
+
+            try:
+
+                inicio = datetime.strptime(
+                    data_inicial,
+                    "%Y-%m-%d"
+                ).date()
+
+            except ValueError:
+
+                inicio = None
+
+        if data_final:
+
+            try:
+
+                fim = datetime.strptime(
+                    data_final,
+                    "%Y-%m-%d"
+                ).date()
+
+            except ValueError:
+
+                fim = None
+
+        if inicio or fim:
+
+            filtradas = []
+
+            for ocorrencia_item in todas_ocorrencias:
+
+                texto_data = ocorrencia_item.get(
+                    "data",
+                    ""
+                )
+
+                try:
+
+                    data_ocorrencia = datetime.strptime(
+                        texto_data,
+                        "%d/%m/%Y"
+                    ).date()
+
+                except (
+                    ValueError,
+                    TypeError
+                ):
+
+                    continue
+
+                if inicio and data_ocorrencia < inicio:
+                    continue
+
+                if fim and data_ocorrencia > fim:
+                    continue
+
+                filtradas.append(
+                    ocorrencia_item
+                )
+
+            todas_ocorrencias = filtradas
+
+        # ----------------------------------------------------
+        # TOTAL DE REGISTROS
+        # ----------------------------------------------------
+
+        total = len(
+            todas_ocorrencias
+        )
+
+        # ----------------------------------------------------
+        # TOTAL DE PÁGINAS
+        # ----------------------------------------------------
+
+        total_paginas = max(
+            1,
+            (
+                total
+                + POR_PAGINA
+                - 1
+            )
+            // POR_PAGINA
+        )
+
+        if pagina > total_paginas:
+            pagina = total_paginas
+
+        # ----------------------------------------------------
+        # SEPARAR REGISTROS DA PÁGINA
+        # ----------------------------------------------------
+
+        inicio_pagina = (
+            (pagina - 1)
+            * POR_PAGINA
+        )
+
+        fim_pagina = (
+            inicio_pagina
+            + POR_PAGINA
+        )
+
+        ocorrencias = todas_ocorrencias[
+            inicio_pagina:fim_pagina
+        ]
 
     except Exception as e:
 
@@ -436,6 +594,10 @@ def historico():
         )
 
         ocorrencias = []
+        lista_turmas = []
+        total = 0
+        pagina = 1
+        total_paginas = 1
 
         flash(
             "Não foi possível carregar o histórico.",
@@ -443,9 +605,88 @@ def historico():
         )
 
     return render_template(
-        'historico.html',
+        "historico.html",
         ocorrencias=ocorrencias,
-        pesquisa=pesquisa
+        pesquisa=pesquisa,
+        turma_filtro=turma_filtro,
+        data_inicial=data_inicial,
+        data_final=data_final,
+        pagina=pagina,
+        total_paginas=total_paginas,
+        total=total,
+        turmas=lista_turmas
+    )
+
+
+# ============================================================
+# EXCLUIR OCORRÊNCIA INDIVIDUAL
+# ============================================================
+
+@app.post("/historico/<int:id>/excluir")
+def excluir_ocorrencia(id):
+
+    try:
+
+        # ----------------------------------------------------
+        # LOCALIZAR A OCORRÊNCIA
+        # ----------------------------------------------------
+
+        resultado = (
+            supabase
+            .table("ocorrencias")
+            .select("id,aluno")
+            .eq("id", id)
+            .limit(1)
+            .execute()
+        )
+
+        if not resultado.data:
+
+            flash(
+                "Ocorrência não encontrada.",
+                "warning"
+            )
+
+            return redirect(
+                url_for("historico")
+            )
+
+        aluno = resultado.data[0].get(
+            "aluno",
+            ""
+        )
+
+        # ----------------------------------------------------
+        # EXCLUIR SOMENTE ESTA OCORRÊNCIA
+        # ----------------------------------------------------
+
+        (
+            supabase
+            .table("ocorrencias")
+            .delete()
+            .eq("id", id)
+            .execute()
+        )
+
+        flash(
+            f"Ocorrência de {aluno} excluída com sucesso.",
+            "success"
+        )
+
+    except Exception as e:
+
+        print(
+            "ERRO AO EXCLUIR OCORRÊNCIA:",
+            e
+        )
+
+        flash(
+            "Não foi possível excluir a ocorrência.",
+            "danger"
+        )
+
+    return redirect(
+        url_for("historico")
     )
 
 
@@ -453,7 +694,7 @@ def historico():
 # GERENCIAR
 # ============================================================
 
-@app.route('/gerenciar')
+@app.route("/gerenciar")
 def gerenciar():
 
     try:
@@ -476,7 +717,9 @@ def gerenciar():
                 .execute()
             )
 
-            lista_alunos = resultado.data or []
+            lista_alunos = (
+                resultado.data or []
+            )
 
             dados.append(
                 (
@@ -500,7 +743,7 @@ def gerenciar():
         )
 
     return render_template(
-        'gerenciar.html',
+        "gerenciar.html",
         dados=dados
     )
 
@@ -509,23 +752,23 @@ def gerenciar():
 # CRIAR TURMA
 # ============================================================
 
-@app.post('/gerenciar/turma')
+@app.post("/gerenciar/turma")
 def criar_turma():
 
     nome = request.form.get(
-        'nome',
-        ''
+        "nome",
+        ""
     ).strip()
 
     if not nome:
 
         flash(
-            'Informe o nome da turma.',
-            'warning'
+            "Informe o nome da turma.",
+            "warning"
         )
 
         return redirect(
-            url_for('gerenciar')
+            url_for("gerenciar")
         )
 
     try:
@@ -540,8 +783,8 @@ def criar_turma():
         )
 
         flash(
-            'Turma criada com sucesso.',
-            'success'
+            "Turma criada com sucesso.",
+            "success"
         )
 
     except Exception as e:
@@ -554,19 +797,19 @@ def criar_turma():
         if "duplicate" in str(e).lower():
 
             flash(
-                'Esta turma já existe.',
-                'warning'
+                "Esta turma já existe.",
+                "warning"
             )
 
         else:
 
             flash(
-                'Não foi possível criar a turma.',
-                'danger'
+                "Não foi possível criar a turma.",
+                "danger"
             )
 
     return redirect(
-        url_for('gerenciar')
+        url_for("gerenciar")
     )
 
 
@@ -574,27 +817,27 @@ def criar_turma():
 # CRIAR ALUNO
 # ============================================================
 
-@app.post('/gerenciar/aluno')
+@app.post("/gerenciar/aluno")
 def criar_aluno():
 
     nome = request.form.get(
-        'nome',
-        ''
+        "nome",
+        ""
     ).strip()
 
     turma_id = request.form.get(
-        'turma_id'
+        "turma_id"
     )
 
     if not nome or not turma_id:
 
         flash(
-            'Informe o nome do aluno e a turma.',
-            'warning'
+            "Informe o nome do aluno e a turma.",
+            "warning"
         )
 
         return redirect(
-            url_for('gerenciar')
+            url_for("gerenciar")
         )
 
     try:
@@ -610,8 +853,8 @@ def criar_aluno():
         )
 
         flash(
-            'Aluno adicionado com sucesso.',
-            'success'
+            "Aluno adicionado com sucesso.",
+            "success"
         )
 
     except Exception as e:
@@ -624,19 +867,19 @@ def criar_aluno():
         if "duplicate" in str(e).lower():
 
             flash(
-                'Este aluno já está cadastrado nesta turma.',
-                'warning'
+                "Este aluno já está cadastrado nesta turma.",
+                "warning"
             )
 
         else:
 
             flash(
-                'Não foi possível adicionar o aluno.',
-                'danger'
+                "Não foi possível adicionar o aluno.",
+                "danger"
             )
 
     return redirect(
-        url_for('gerenciar')
+        url_for("gerenciar")
     )
 
 
@@ -644,7 +887,7 @@ def criar_aluno():
 # EXCLUIR TURMA
 # ============================================================
 
-@app.post('/gerenciar/turma/<int:id>/excluir')
+@app.post("/gerenciar/turma/<int:id>/excluir")
 def excluir_turma(id):
 
     try:
@@ -697,7 +940,7 @@ def excluir_turma(id):
         )
 
     return redirect(
-        url_for('gerenciar')
+        url_for("gerenciar")
     )
 
 
@@ -705,7 +948,7 @@ def excluir_turma(id):
 # EXCLUIR ALUNO
 # ============================================================
 
-@app.post('/gerenciar/aluno/<int:id>/excluir')
+@app.post("/gerenciar/aluno/<int:id>/excluir")
 def excluir_aluno(id):
 
     try:
@@ -719,9 +962,9 @@ def excluir_aluno(id):
         )
 
         flash(
-            'Aluno retirado da turma. '
-            'O histórico foi mantido.',
-            'success'
+            "Aluno retirado da turma. "
+            "O histórico foi mantido.",
+            "success"
         )
 
     except Exception as e:
@@ -732,12 +975,12 @@ def excluir_aluno(id):
         )
 
         flash(
-            'Não foi possível excluir o aluno.',
-            'danger'
+            "Não foi possível excluir o aluno.",
+            "danger"
         )
 
     return redirect(
-        url_for('gerenciar')
+        url_for("gerenciar")
     )
 
 
@@ -745,13 +988,13 @@ def excluir_aluno(id):
 # EXECUÇÃO
 # ============================================================
 
-if __name__ == '__main__':
+if __name__ == "__main__":
 
     app.run(
-        host='0.0.0.0',
+        host="0.0.0.0",
         port=int(
             os.environ.get(
-                'PORT',
+                "PORT",
                 5000
             )
         ),
